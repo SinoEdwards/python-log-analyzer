@@ -1,4 +1,5 @@
 import sys
+import re
 
 counts = {"DEBUG":0,
           "INFO":0,
@@ -16,15 +17,17 @@ except FileNotFoundError:
     print("no such file!")
     sys.exit(1)
 
+ui = r"\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\] \[(DEBUG|INFO|WARNING|ERROR|CRITICAL)\] \[([^]]+)\] \[([^]]*)\]"
+
 print("=======日志统计=======")
 for i in lines:
-    t = i.split("] [")
-    if len(t) < 4:
+    gu = re.fullmatch(ui,i.rstrip("\r\n"))
+    if gu is None:
         invalid += 1
         continue
-    if t[1] in counts:
-        counts[t[1]]+=1
-    if t[1] == "ERROR" or t[1] == "CRITICAL":
+    level = gu.group(2)
+    counts[level] += 1
+    if level in ("ERROR","CRITICAL"):
         error_logs.append(i)
 
 for level,count in counts.items():
@@ -32,3 +35,4 @@ for level,count in counts.items():
 for r in error_logs:
     print(r)
 print(invalid)
+
