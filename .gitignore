@@ -2,3 +2,4 @@ __pycache__/
 *.py[cod]
 scheduler.log
 empty.log
+network.log
